@@ -1,12 +1,63 @@
 import pandas as pd
+import plotly.express as px
 import streamlit as st
 
 st.set_page_config(page_title="Diabetes Dashboard", layout="wide")
 
+# 3D animated look: moving gradient, floating glass cards, hover lift
+st.markdown(
+    """
+    <style>
+    .stApp {
+        background: linear-gradient(120deg, #0f172a, #1e3a8a, #6d28d9, #0f766e);
+        background-size: 300% 300%;
+        animation: moveGradient 14s ease infinite;
+        color: white;
+    }
+    @keyframes moveGradient {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    h1 {
+        background: linear-gradient(90deg, #38bdf8, #a78bfa, #34d399, #38bdf8);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: shine 4s linear infinite;
+        font-size: 3rem !important;
+    }
+    @keyframes shine { to { background-position: 200% center; } }
+    [data-testid="stMetric"] {
+        background: rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.35);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 18px 35px rgba(0,0,0,0.35);
+        backdrop-filter: blur(10px);
+        transform: perspective(700px) rotateX(4deg);
+        transition: transform .35s ease, box-shadow .35s ease;
+        animation: floatCard 4s ease-in-out infinite;
+    }
+    [data-testid="stMetric"]:hover {
+        transform: perspective(700px) rotateX(0deg) translateY(-8px) scale(1.03);
+        box-shadow: 0 28px 50px rgba(0,0,0,0.45);
+    }
+    @keyframes floatCard {
+        0%,100% { translate: 0 0; }
+        50% { translate: 0 -6px; }
+    }
+    [data-testid="stMetricLabel"], [data-testid="stMetricValue"] { color: white !important; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.title("Diabetes Data Dashboard")
-st.write("TXON Task 4 — a simple dashboard on the cleaned Pima Indians Diabetes dataset from Task 1.")
+st.write("TXON Task 4 — a 3D animated dashboard on the cleaned Pima Indians Diabetes dataset from Task 1. Drag the 3D chart to rotate it.")
 
 df = pd.read_csv("diabetes-cleaned.csv")
+df["Group"] = df["Outcome"].map({0: "Not diabetic", 1: "Diabetic"})
 
 # Metric cards (full dataset)
 c1, c2, c3, c4 = st.columns(4)
@@ -15,26 +66,73 @@ c2.metric("Diabetic (Outcome = 1)", int((df["Outcome"] == 1).sum()))
 c3.metric("Average Glucose", f"{df['Glucose'].mean():.2f}")
 c4.metric("Average BMI", f"{df['BMI'].mean():.2f}")
 
-st.subheader("Filter")
-choice = st.selectbox("Outcome", ["All", "Diabetic", "Not diabetic"])
+st.subheader("Filters")
+st.caption("Note: this Pima Indians Diabetes dataset contains women patients only (age 21+), so there is no men/women column to filter. Use the Age group filter below.")
+f1, f2 = st.columns(2)
+choice = f1.selectbox("Outcome", ["All", "Diabetic", "Not diabetic"])
+age_choice = f2.selectbox("Age group", ["All ages", "21-35", "36-50", "51+"])
 
+view = df
 if choice == "Diabetic":
-    view = df[df["Outcome"] == 1]
+    view = view[view["Outcome"] == 1]
 elif choice == "Not diabetic":
-    view = df[df["Outcome"] == 0]
-else:
-    view = df
+    view = view[view["Outcome"] == 0]
+
+if age_choice == "21-35":
+    view = view[(view["Age"] >= 21) & (view["Age"] <= 35)]
+elif age_choice == "36-50":
+    view = view[(view["Age"] >= 36) & (view["Age"] <= 50)]
+elif age_choice == "51+":
+    view = view[view["Age"] >= 51]
 
 st.write(f"Showing {len(view)} patients")
-st.dataframe(view.head(20), use_container_width=True)
+st.dataframe(view.drop(columns=["Group"]).head(20), use_container_width=True)
+
+st.subheader("3D view — Glucose, BMI and Age (drag to rotate)")
+fig3d = px.scatter_3d(
+    view, x="Glucose", y="BMI", z="Age", color="Group",
+    color_discrete_map={"Not diabetic": "#38bdf8", "Diabetic": "#f472b6"},
+    opacity=0.75, height=620,
+)
+fig3d.update_traces(marker=dict(size=4))
+fig3d.update_layout(
+    paper_bgcolor="rgba(0,0,0,0)", font_color="white",
+    scene=dict(xaxis_title="Glucose", yaxis_title="BMI", zaxis_title="Age"),
+    margin=dict(l=0, r=0, t=10, b=0),
+)
+st.plotly_chart(fig3d, use_container_width=True)
 
 st.subheader("Average Glucose and BMI by Outcome")
-chart = view.groupby("Outcome")[["Glucose", "BMI"]].mean()
-chart.index = ["Not diabetic (0)" if i == 0 else "Diabetic (1)" for i in chart.index]
-st.bar_chart(chart)
+chart = view.groupby("Group")[["Glucose", "BMI"]].mean().reset_index().melt(
+    id_vars="Group", var_name="Measure", value_name="Average"
+)
+fig_bar = px.bar(chart, x="Group", y="Average", color="Measure", barmode="group", text_auto=".1f")
+fig_bar.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="white")
+st.plotly_chart(fig_bar, use_container_width=True)
 
 st.subheader("Glucose distribution")
-hist = view["Glucose"].round(-1).value_counts().sort_index()
-st.bar_chart(hist)
+fig_hist = px.histogram(
+    view, x="Glucose", color="Group", nbins=25, barmode="group", opacity=1,
+    color_discrete_map={"Not diabetic": "#facc15", "Diabetic": "#ff2e88"},
+)
+fig_hist.update_traces(marker_line_color="white", marker_line_width=0.8)
+fig_hist.update_layout(
+    paper_bgcolor="rgba(15,23,42,0.78)", plot_bgcolor="rgba(15,23,42,0.78)",
+    font_color="white", xaxis_title="Glucose", yaxis_title="Patients",
+    xaxis=dict(gridcolor="rgba(255,255,255,0.25)"),
+    yaxis=dict(gridcolor="rgba(255,255,255,0.25)"),
+    legend_title_text="Group",
+)
+st.plotly_chart(fig_hist, use_container_width=True)
 
-st.caption("Intern: Buddha Ravi Teja | TXON Data Science Internship (1-30 December 2026) | Task 4: Streamlit Dashboard")
+st.markdown("---")
+st.markdown(
+    "<h3 style='text-align:center; letter-spacing:3px;'>"
+    "<a href='https://www.linkedin.com/company/etxon/posts/' target='_blank' "
+    "style='color:white; text-decoration:none;'>TXON DATA SCIENCE INTERN</a></h3>",
+    unsafe_allow_html=True,
+)
+b1, b2, b3 = st.columns(3)
+b1.link_button("Mail", "mailto:bkushirt@gmail.com", use_container_width=True)
+b2.link_button("WhatsApp", "https://wa.me/919703504923", use_container_width=True)
+b3.link_button("GitHub", "https://github.com/Kushi153", use_container_width=True)
