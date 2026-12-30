@@ -63,8 +63,7 @@ Deployed free on Streamlit Community Cloud from this repository:
 - Main file: `app.py`
 
 ## Live app
-Live Streamlit link: _add the deployed app link here after deployment_
-
+Live Streamlit link: https://txon-diabetes-dashboard.streamlit.app
 ## Tools used
 Python, Pandas, Streamlit, Plotly, GitHub
 
