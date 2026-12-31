@@ -2,8 +2,6 @@
 
 **Intern:** Buddha Ravi Teja
 
-**LinkedIn:** https://linkedin.com/in/raviteja-buddha-7a9279244
-
 **Internship:** TXON Data Science Internship (1–30 December 2026)
 
 **Task 4:** Streamlit Web App / Dashboard
@@ -35,6 +33,8 @@ Note: this dataset contains women patients only (age 21+), so there is no men/wo
 - Rotatable 3D scatter chart: Glucose, BMI and Age (drag to rotate, changes with the filters)
 - Average Glucose and BMI by Outcome chart (changes with the filters)
 - Glucose distribution chart in bright yellow (not diabetic) and hot pink (diabetic) on a dark panel (changes with the filters)
+- Danger highlight toggle: red cells in the table for Glucose 140+ and BMI 30+ (normal table when off)
+- Project Theory button: opens a theory page with the project story in smooth glassy cards plus 3 plots: diabetic % by age group (line), feature correlation (bar), Glucose spread (box plot) in the same colours
 - Footer: **TXON DATA SCIENCE INTERN** — clicking it opens TXON's LinkedIn page — with Mail, WhatsApp and GitHub redirect buttons
 
 ## Files in this repository
@@ -64,9 +64,6 @@ Deployed free on Streamlit Community Cloud from this repository:
 
 ## Live app
 Live Streamlit link: https://txon-diabetes-dashboard.streamlit.app
+
 ## Tools used
 Python, Pandas, Streamlit, Plotly, GitHub
-
-------------------------------------------------------
-
-
