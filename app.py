@@ -86,7 +86,20 @@ elif age_choice == "51+":
     view = view[view["Age"] >= 51]
 
 st.write(f"Showing {len(view)} patients")
-st.dataframe(view.drop(columns=["Group"]).head(20), use_container_width=True)
+danger_on = st.toggle("Highlight danger in table (red)", value=False)
+table = view.drop(columns=["Group"]).head(20)
+if danger_on:
+    st.caption("Red = danger level: Glucose 140 or above, BMI 30 or above.")
+    def danger_cell(value, limit):
+        return "background-color:#dc2626; color:white; font-weight:bold" if value >= limit else ""
+    styled = (
+        table.style
+        .map(lambda v: danger_cell(v, 140), subset=["Glucose"])
+        .map(lambda v: danger_cell(v, 30), subset=["BMI"])
+    )
+    st.dataframe(styled, use_container_width=True)
+else:
+    st.dataframe(table, use_container_width=True)
 
 st.subheader("3D view — Glucose, BMI and Age (drag to rotate)")
 fig3d = px.scatter_3d(
