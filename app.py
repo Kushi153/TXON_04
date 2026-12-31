@@ -48,12 +48,24 @@ st.markdown(
         50% { translate: 0 -6px; }
     }
     [data-testid="stMetricLabel"], [data-testid="stMetricValue"] { color: white !important; }
+    .subtitle { font-size: 1.05rem; line-height: 1.7; color: #e2e8f0; }
+    .subtitle .word {
+        display: inline-block;
+        transition: transform .25s ease, color .25s ease, text-shadow .25s ease;
+        cursor: default;
+    }
+    .subtitle .word:hover {
+        transform: translateY(-5px) scale(1.18) rotate(-2deg);
+        color: #facc15;
+        text-shadow: 0 6px 18px rgba(250,204,21,0.65);
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
 st.title("Diabetes Data Dashboard")
+st.markdown('<p class="subtitle"><span class="word">A</span> <span class="word">3D</span> <span class="word">animated</span> <span class="word">dashboard</span> <span class="word">on</span> <span class="word">the</span> <span class="word">cleaned</span> <span class="word">Pima</span> <span class="word">Indians</span> <span class="word">Diabetes</span> <span class="word">dataset</span> <span class="word">from</span> <span class="word">Task</span> <span class="word">1.</span> <span class="word">Drag</span> <span class="word">the</span> <span class="word">3D</span> <span class="word">chart</span> <span class="word">to</span> <span class="word">rotate</span> <span class="word">it.</span></p>', unsafe_allow_html=True)
 
 df = pd.read_csv("diabetes-cleaned.csv")
 df["Group"] = df["Outcome"].map({0: "Not diabetic", 1: "Diabetic"})
