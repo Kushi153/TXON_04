@@ -54,7 +54,6 @@ st.markdown(
 )
 
 st.title("Diabetes Data Dashboard")
-st.write("TXON Task 4 — a 3D animated dashboard on the cleaned Pima Indians Diabetes dataset from Task 1. Drag the 3D chart to rotate it.")
 
 df = pd.read_csv("diabetes-cleaned.csv")
 df["Group"] = df["Outcome"].map({0: "Not diabetic", 1: "Diabetic"})
